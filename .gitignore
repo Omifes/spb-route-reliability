@@ -244,3 +244,6 @@ replay_pid*
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local-only test documentation
+/docs/tests-description.md
