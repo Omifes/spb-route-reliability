@@ -3,6 +3,7 @@ package ru.spb.transit.integration.aggregator;
 import org.springframework.stereotype.Component;
 import ru.spb.transit.integration.aggregator.api.ApiClient;
 import ru.spb.transit.integration.aggregator.api.MockTransportApiClient;
+import ru.spb.transit.integration.aggregator.api.OpenOvApiClient;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -13,8 +14,9 @@ import java.util.Map;
 public class ApiRegistry {
     private final Map<String, ApiClient> clients = new LinkedHashMap<>();
 
-    public ApiRegistry() {
+    public ApiRegistry(OpenOvApiClient openOvApiClient) {
         register(new MockTransportApiClient());
+        register(openOvApiClient);
     }
 
     public void register(ApiClient client) {

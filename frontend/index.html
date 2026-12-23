@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SPB Transit — мониторинг поездок и надёжности общественного транспорта">
+    <title>SPB Transit — надёжность маршрутов</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/api.js" defer></script>
+    <script src="js/routes.js" defer></script>
+    <script src="js/trips.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">SPB</span>
+            <span>Transit</span>
+        </div>
+
+        <div class="header-info">
+    <span class="connection-status" id="connectionStatus">
+        Не подключено
+    </span>
+
+    <div class="profile-account" id="profileMenu" hidden>
+        <span>Вы вошли как:</span>
+        <strong id="profileEmail">—</strong>
+    </div>
+
+            <button class="button button-secondary" id="logoutButton" hidden>
+                Выйти
+            </button>
+        </div>
+    </header>
+
+    <!-- Уведомления -->
+    <div class="notification" id="notification" hidden></div>
+
+    <!-- Авторизация -->
+    <main id="loginSection" class="login-section">
+        <section class="login-card">
+            <h1>SPB Transit</h1>
+            <p class="subtitle">
+                Контроль поездок и надёжности общественного транспорта
+            </p>
+
+            <form id="loginForm">
+                <label for="email">Электронная почта</label>
+                <input
+                        type="email"
+                        id="email"
+                        placeholder="demo@spb.local"
+                        value="demo@spb.local"
+                        required
+                >
+
+                <label for="password">Пароль</label>
+                <input
+                        type="password"
+                        id="password"
+                        placeholder="Введите пароль"
+                        value="demo"
+                        required
+                >
+
+                <button type="submit" class="button button-primary">
+                    Войти
+                </button>
+            </form>
+
+            <p class="hint">
+                Демонстрационный аккаунт: demo@spb.local / demo
+            </p>
+        </section>
+    </main>
+
+    <!-- Основное приложение -->
+    <main id="dashboardSection" class="dashboard" hidden>
+
+        <section class="welcome-section">
+            <div>
+                <h1>Панель управления</h1>
+                <p class="subtitle">
+                    Мониторинг сохранённых поездок и состояния транспорта
+                </p>
+            </div>
+            <button class="button button-secondary" id="refreshButton">
+                Обновить данные
+            </button>
+        </section>
+
+        <!-- Сохранённые поездки -->
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <h2>Мои поездки</h2>
+                    <p class="section-description">
+                        Сохранённые маршруты и контроль времени прибытия
+                    </p>
+                </div>
+                <button class="button button-primary" id="showTripFormButton">
+                    + Добавить поездку
+                </button>
+            </div>
+
+            <div id="tripsList" class="trips-list">
+                <p class="empty-message">Загрузка поездок...</p>
+            </div>
+        </section>
+
+        <!-- Создание поездки -->
+        <section class="panel" id="tripFormSection" hidden>
+            <div class="section-heading">
+                <div>
+                    <h2>Новая поездка</h2>
+                    <p class="section-description">
+                        Укажите идентификаторы маршрута и остановок из базы данных
+                    </p>
+                </div>
+            </div>
+
+            <form id="tripForm" class="trip-form">
+                <div class="form-group">
+                    <label for="tripName">Название поездки</label>
+                    <input
+                            type="text"
+                            id="tripName"
+                            maxlength="255"
+                            placeholder="Например, Поездка в университет"
+                            required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="routeId">Номер / ID маршрута</label>
+                    <input
+                            type="text"
+                            id="routeId"
+                            maxlength="100"
+                            placeholder="Например, 39"
+                            required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="fromStopId">ID начальной остановки</label>
+                    <input
+                            type="text"
+                            id="fromStopId"
+                            maxlength="100"
+                            placeholder="Например, STOP-001"
+                            required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="toStopId">ID конечной остановки</label>
+                    <input
+                            type="text"
+                            id="toStopId"
+                            maxlength="100"
+                            placeholder="Например, STOP-002"
+                            required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="requiredArrivalTime">Желаемое время прибытия</label>
+                    <input
+                            type="time"
+                            id="requiredArrivalTime"
+                            required
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="button button-primary">
+                        Сохранить поездку
+                    </button>
+                    <button
+                            type="button"
+                            class="button button-secondary"
+                            id="cancelTripFormButton"
+                    >
+                        Отмена
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Информация о выбранной поездке -->
+        <section class="panel" id="tripDetailsSection" hidden>
+            <div class="section-heading">
+                <div>
+                    <h2>Состояние поездки</h2>
+                    <p class="section-description" id="selectedTripName">
+                        Информация о выбранной поездке
+                    </p>
+                </div>
+                <button class="button button-secondary" id="closeDetailsButton">
+                    Закрыть
+                </button>
+            </div>
+
+            <div id="tripStatus" class="status-grid">
+                <p class="empty-message">Загрузка статуса...</p>
+            </div>
+
+            <div class="reliability-block">
+                <h3>Надёжность маршрута</h3>
+
+                <div class="form-group period-control">
+                    <label for="periodDays">Период анализа</label>
+                    <select id="periodDays">
+                        <option value="7">7 дней</option>
+                        <option value="30" selected>30 дней</option>
+                        <option value="90">90 дней</option>
+                        <option value="180">180 дней</option>
+                        <option value="365">365 дней</option>
+                    </select>
+                </div>
+
+                <div id="reliabilityInfo">
+                    <p class="empty-message">
+                        Выберите поездку для просмотра статистики
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Последние обновления транспорта -->
+        <section class="panel">
+            <div class="section-heading">
+                <div>
+                    <h2>Обновления транспорта</h2>
+                    <p class="section-description">
+                        Последние полученные данные от источников
+                    </p>
+                </div>
+            </div>
+
+            <div id="updatesList" class="updates-list">
+                <p class="empty-message">Загрузка обновлений...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>SPB Transit — система мониторинга надёжности маршрутов</p>
+    </footer>
+
+</div>
+</body>
+</html>

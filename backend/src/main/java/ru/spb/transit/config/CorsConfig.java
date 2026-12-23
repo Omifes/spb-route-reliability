@@ -9,12 +9,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-/**
- * CORS для фронтенда, который может обслуживаться с другого origin
- * (например, Live Server на порту 5500). Список разрешённых origin задаётся
- * через APP_CORS_ALLOWED_ORIGINS; в production его нужно сузить до реального
- * адреса фронтенда.
- */
 @Configuration
 public class CorsConfig {
 

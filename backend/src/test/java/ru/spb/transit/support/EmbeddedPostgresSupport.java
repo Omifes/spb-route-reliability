@@ -6,10 +6,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-/**
- * Один встроенный PostgreSQL на весь тестовый прогон.
- * Позволяет проверять настоящие миграции и JPA-маппинг без Docker.
- */
 public final class EmbeddedPostgresSupport {
 
     private static final EmbeddedPostgres POSTGRES = start();

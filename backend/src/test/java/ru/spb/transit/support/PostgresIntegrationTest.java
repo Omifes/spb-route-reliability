@@ -11,5 +11,6 @@ public abstract class PostgresIntegrationTest {
     static void datasourceProperties(DynamicPropertyRegistry registry) {
         EmbeddedPostgresSupport.registerProperties(registry);
         registry.add("app.demo-user.enabled", () -> "false");
+        registry.add("app.aggregator.enabled", () -> "false");
     }
 }

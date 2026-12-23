@@ -16,32 +16,41 @@ public class MockTransportApiClient implements ApiClient {
 
     @Override
     public ApiRecord fetch() throws Exception {
+        Instant now = Instant.now();
+
         String json = """
                 {
                   "routes": [
                     {
-                      "routeNumber": "39",
-                      "vehicleId": "BUS-001",
-                      "stopId": "STOP-001",
+                      "routeNumber": "321",
+                      "vehicleId": "TRAM-321-001",
+                      "stopId": "12345",
                       "stopName": "Невский проспект",
                       "latitude": 59.9343,
                       "longitude": 30.3351,
-                      "delayMinutes": 3
+                      "delayMinutes": 3,
+                      "scheduledAt": "%s",
+                      "status": "DELAYED"
                     },
                     {
-                      "routeNumber": "7",
-                      "vehicleId": "BUS-002",
-                      "stopId": "STOP-002",
-                      "stopName": "Площадь Восстания",
+                      "routeNumber": "321",
+                      "vehicleId": "TRAM-321-001",
+                      "stopId": "67890",
+                      "stopName": "Университет",
                       "latitude": 59.9311,
                       "longitude": 30.3609,
-                      "delayMinutes": 5
+                      "delayMinutes": 3,
+                      "scheduledAt": "%s",
+                      "status": "DELAYED"
                     }
                   ]
                 }
-                """;
+                """.formatted(
+                now.plusSeconds(600),
+                now.plusSeconds(900)
+        );
 
         JsonNode data = objectMapper.readTree(json);
-        return new ApiRecord(getName(), Instant.now(), data);
+        return new ApiRecord(getName(), now, data);
     }
 }
