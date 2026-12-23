@@ -36,12 +36,16 @@ public class TransportUpdateController {
             @RequestParam(defaultValue = "12")
             @Min(1) @Max(100) int limit,
 
-            @RequestParam(defaultValue = "openov")
+            @RequestParam(required = false)
             String source) {
 
-        return transportUpdateRepository.findBySourceIgnoreCaseOrderByReceivedAtDesc(
-                        source, PageRequest.of(0, limit))
-                .stream()
+        var pageable = PageRequest.of(0, limit);
+
+        var updates = (source == null || source.isBlank())
+                ? transportUpdateRepository.findAllByOrderByReceivedAtDesc(pageable)
+                : transportUpdateRepository.findBySourceIgnoreCaseOrderByReceivedAtDesc(source, pageable);
+
+        return updates.stream()
                 .map(this::toResponse)
                 .toList();
     }

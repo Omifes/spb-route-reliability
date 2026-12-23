@@ -19,6 +19,8 @@ public interface TransportUpdateRepository extends JpaRepository<TransportUpdate
 
     List<TransportUpdate> findBySourceIgnoreCaseOrderByReceivedAtDesc(String source, Pageable pageable);
 
+    List<TransportUpdate> findAllByOrderByReceivedAtDesc(Pageable pageable);
+
     Optional<TransportUpdate> findFirstByRouteExternalIdOrderByObservedAtDesc(String routeExternalId);
 
     Optional<TransportUpdate> findFirstByRouteExternalIdAndStopExternalIdOrderByObservedAtDesc(
