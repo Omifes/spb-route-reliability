@@ -38,19 +38,46 @@ public class ApiScheduler {
             log.warn("Агрегатор уже запущен");
             return;
         }
+
         if (maxTasks < 1 || intervalSeconds < 1) {
             started.set(false);
-            throw new IllegalArgumentException("maxTasks and intervalSeconds must be positive");
+            throw new IllegalArgumentException(
+                    "maxTasks and intervalSeconds must be positive"
+            );
         }
 
-        executor = Executors.newScheduledThreadPool(maxTasks);
-        for (ApiClient client : registry.getClients().values()) {
-            ApiTask task = new ApiTask(client, aggregationService, repository);
-            executor.scheduleWithFixedDelay(
-                    task, 0, intervalSeconds, TimeUnit.SECONDS
-            );
-            log.info("Источник {} зарегистрирован: интервал {} сек.",
-                    client.getName(), intervalSeconds);
+        try {
+            for (ApiClient client : registry.getClients().values()) {
+                int clientInterval = client.getPollingIntervalSeconds(intervalSeconds);
+
+                if (clientInterval < 1) {
+                    throw new IllegalArgumentException(
+                            "Polling interval must be positive for source: " + client.getName()
+                    );
+                }
+            }
+
+            executor = Executors.newScheduledThreadPool(maxTasks);
+
+            for (ApiClient client : registry.getClients().values()) {
+                int clientInterval = client.getPollingIntervalSeconds(intervalSeconds);
+
+                ApiTask task = new ApiTask(client, aggregationService, repository);
+
+                executor.scheduleWithFixedDelay(
+                        task, 0, clientInterval, TimeUnit.SECONDS
+                );
+
+                log.info("Источник {} зарегистрирован: интервал {} сек.",
+                        client.getName(), clientInterval);
+            }
+        } catch (RuntimeException exception) {
+            if (executor != null) {
+                executor.shutdownNow();
+                executor = null;
+            }
+            started.set(false);
+            throw exception;
         }
     }
 

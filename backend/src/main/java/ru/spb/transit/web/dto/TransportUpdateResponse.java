@@ -20,6 +20,10 @@ public record TransportUpdateResponse(
         Integer delaySeconds,
         TransportUpdateStatus status,
         JsonNode payload,
-        Instant receivedAt
+        Instant receivedAt,
+        String routeName,
+        String stopName,
+        String originStopName,
+        String destinationStopName
 ) {
 }

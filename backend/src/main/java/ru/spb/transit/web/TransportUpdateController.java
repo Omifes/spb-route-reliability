@@ -1,15 +1,16 @@
+
 package ru.spb.transit.web;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.spb.transit.domain.TransportUpdate;
+import ru.spb.transit.integration.aggregator.GtfsDataService;
 import ru.spb.transit.repository.TransportUpdateRepository;
 import ru.spb.transit.web.dto.TransportUpdateResponse;
 
@@ -21,31 +22,48 @@ import java.util.List;
 public class TransportUpdateController {
 
     private final TransportUpdateRepository transportUpdateRepository;
+    private final GtfsDataService gtfsDataService;
 
     public TransportUpdateController(
-            TransportUpdateRepository transportUpdateRepository) {
+            TransportUpdateRepository transportUpdateRepository,
+            GtfsDataService gtfsDataService) {
         this.transportUpdateRepository = transportUpdateRepository;
+        this.gtfsDataService = gtfsDataService;
     }
 
     @GetMapping
     public List<TransportUpdateResponse> findLatest(
-            @RequestParam(defaultValue = "50")
-            @Min(1) @Max(200) int limit) {
+            @RequestParam(defaultValue = "12")
+            @Min(1) @Max(100) int limit,
 
-        return transportUpdateRepository.findAll(
-                        PageRequest.of(
-                                0,
-                                limit,
-                                Sort.by(Sort.Direction.DESC, "observedAt")
-                        )
-                )
-                .getContent()
+            @RequestParam(defaultValue = "openov")
+            String source) {
+
+        return transportUpdateRepository.findBySourceIgnoreCaseOrderByReceivedAtDesc(
+                        source, PageRequest.of(0, limit))
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     private TransportUpdateResponse toResponse(TransportUpdate update) {
+        String routeName = gtfsDataService.getRouteName(
+                update.getRouteExternalId(),
+                update.getTripExternalId()
+        );
+
+        String stopName = gtfsDataService.getStopName(
+                update.getStopExternalId()
+        );
+
+        String originStopName = gtfsDataService.getOriginStopName(
+                update.getTripExternalId()
+        );
+
+        String destinationStopName = gtfsDataService.getDestinationStopName(
+                update.getTripExternalId()
+        );
+
         return new TransportUpdateResponse(
                 update.getId(),
                 update.getSource(),
@@ -60,7 +78,11 @@ public class TransportUpdateController {
                 update.getDelaySeconds(),
                 update.getStatus(),
                 update.getPayload(),
-                update.getReceivedAt()
+                update.getReceivedAt(),
+                routeName,
+                stopName,
+                originStopName,
+                destinationStopName
         );
     }
 }

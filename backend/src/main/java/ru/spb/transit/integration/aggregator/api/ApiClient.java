@@ -6,4 +6,8 @@ public interface ApiClient {
     String getName();
 
     ApiRecord fetch() throws Exception;
+
+    default int getPollingIntervalSeconds(int defaultIntervalSeconds) {
+        return defaultIntervalSeconds;
+    }
 }
