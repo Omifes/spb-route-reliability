@@ -373,6 +373,50 @@ class TripApiIntegrationTest extends PostgresIntegrationTest {
         assertThat(savedTripRepository.findById(bobTrip.getId())).isPresent();
     }
 
+    @Test
+    void transportUpdatesRequireAuthentication() throws Exception {
+        mockMvc.perform(get("/api/transport/updates"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(username = "alice@example.com")
+    void transportUpdatesReturnLatestFirstAndRespectLimit() throws Exception {
+        Instant base = Instant.now().plus(1, ChronoUnit.HOURS);
+        saveUpdate("source-old", base, "39", TransportUpdateStatus.ON_TIME);
+        saveUpdate("source-middle", base.plusSeconds(60), "7", TransportUpdateStatus.DELAYED);
+        saveUpdate("source-new", base.plusSeconds(120), "321", TransportUpdateStatus.CANCELLED);
+
+        mockMvc.perform(get("/api/transport/updates").param("limit", "2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].source").value("source-new"))
+                .andExpect(jsonPath("$[0].routeExternalId").value("321"))
+                .andExpect(jsonPath("$[0].eventType").value("TRIP_UPDATE"))
+                .andExpect(jsonPath("$[0].status").value("CANCELLED"))
+                .andExpect(jsonPath("$[0].observedAt").isString())
+                .andExpect(jsonPath("$[1].source").value("source-middle"));
+    }
+
+    @Test
+    @WithMockUser(username = "alice@example.com")
+    void transportUpdatesRejectLimitOutsideAllowedRange() throws Exception {
+        mockMvc.perform(get("/api/transport/updates").param("limit", "0"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/transport/updates").param("limit", "201"))
+                .andExpect(status().isBadRequest());
+    }
+
+    private TransportUpdate saveUpdate(String source, Instant observedAt, String routeId,
+                                       TransportUpdateStatus status) {
+        TransportUpdate update = new TransportUpdate(
+                source, TransportEventType.TRIP_UPDATE, observedAt, objectMapper.createObjectNode());
+        update.setRouteExternalId(routeId);
+        update.setStatus(status);
+        return transportUpdateRepository.saveAndFlush(update);
+    }
+
     private SavedTrip saveTrip(User user, String name, LocalTime arrivalTime) {
         return savedTripRepository.saveAndFlush(
                 new SavedTrip(user, route, (short) 0, fromStop, toStop, name, arrivalTime));

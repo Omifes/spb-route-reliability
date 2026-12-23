@@ -249,3 +249,5 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+# Local-only test documentation
+/docs/tests-description.md
