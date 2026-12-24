@@ -251,3 +251,6 @@ Thumbs.db
 !.env.example
 # Local-only test documentation
 /docs/tests-description.md
+
+# Load-test artefacts
+/load-tests/results/
